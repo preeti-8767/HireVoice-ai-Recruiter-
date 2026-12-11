@@ -1,0 +1,6 @@
+﻿:root { font-family: system-ui, 'Segoe UI', sans-serif; color-scheme: light; color: #17233b; background: #f6f8fb; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-width: 320px; }
+#root { width: 100%; min-height: 100vh; text-align: left; }
+h1,h2,h3 { color: #17233b; }
+p { margin: 10px 0; }
+.workspace { width: 100%; box-sizing: border-box; }

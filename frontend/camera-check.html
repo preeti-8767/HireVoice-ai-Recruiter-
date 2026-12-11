@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Camera model integration check</title><body><h1>Camera model integration check</h1><pre id="result">Loading local face models…</pre><script type="module">
+import { describeFaces } from './src/faceEngine.js';
+import { faceDistance, MATCH_LIMIT } from './src/monitorPolicy.mjs';
+import fixture from './test/fixtures/sample1.jpg';
+const output = document.querySelector('#result');
+const check = (condition, message) => { if (!condition) throw new Error(message); };
+try {
+  const image = new Image(); image.src = fixture; await image.decode();
+  const faces = await describeFaces(image);
+  check(faces.length >= 2, `Expected multiple faces in test fixture, found ${faces.length}`);
+  const box = faces[0].detection.box;
+  const canvas = document.createElement('canvas'); canvas.width = 320; canvas.height = 320;
+  const x = Math.max(0, box.x - box.width * 0.3), y = Math.max(0, box.y - box.height * 0.3);
+  const w = Math.min(image.width - x, box.width * 1.6), h = Math.min(image.height - y, box.height * 1.6);
+  canvas.getContext('2d').drawImage(image, x, y, w, h, 0, 0, 320, 320);
+  const single = await describeFaces(canvas); check(single.length === 1, 'Single-face reference crop must contain exactly one detected face.');
+  const sameDistance = faceDistance(Array.from(faces[0].descriptor), Array.from(single[0].descriptor));
+  const differentDistance = faceDistance(Array.from(faces[0].descriptor), Array.from(faces[1].descriptor));
+  check(sameDistance < MATCH_LIMIT, 'Same reference should match after cropping and resizing.');
+  check(differentDistance > MATCH_LIMIT, 'Different fixture faces should not match.');
+  canvas.getContext('2d').fillStyle = '#222'; canvas.getContext('2d').fillRect(0, 0, 320, 320);
+  const empty = await describeFaces(canvas); check(empty.length === 0, 'Blank frame should contain no faces.');
+  output.textContent = 'PASSED\n' + JSON.stringify({ localModels: true, multipleFaces: faces.length, singleFace: single.length, sameDistance, differentDistance, blankFaces: empty.length }, null, 2);
+} catch (error) { output.textContent = 'FAILED\n' + error.stack; }
+</script></body></html>

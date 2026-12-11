@@ -1,0 +1,8 @@
+Face analysis library and model weights: @vladmandic/face-api 1.7.15.
+Source: https://github.com/vladmandic/face-api
+Downloaded from the npm registry distribution face-api-1.7.15.tgz.
+The upstream LICENSE is included in this directory.
+Only face detection, landmarks and face descriptors are used. No demographic,
+emotion or personality models are bundled or run.
+The development-only test fixture frontend/test/fixtures/sample1.jpg is the
+upstream package's demo/sample1.jpg. It is not included in the production build.
